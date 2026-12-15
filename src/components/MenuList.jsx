@@ -1,6 +1,6 @@
 import MenuItemCard from './MenuItemCard.jsx'
 import { useCart } from '../hooks/useCart.js'
-import { useFavourites} from '../features/favourites/useFavourites.js'
+import { useFavourites } from '../features/useFavourites.js'
 
 // MenuList gets addToCart from context instead of an onAdd prop.
 function MenuList({ items, vendorId }) {

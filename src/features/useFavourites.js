@@ -3,12 +3,12 @@
 
 import { useEffect, useState} from 'react'
 import { collection, doc, onSnapshot, setDoc, deleteDoc, serverTimestamp} from 'firebase/firestore'
-import { db } from '../../firebase.js'
-import { useAuth} from '../../hooks/useAuth.js'
+import { db } from '../firebase.js'
+import { useAuth } from '../hooks/useAuth.js'
 
 export function useFavourites(){
     const {user} = useAuth()
-    const vid = user?.uid
+    const uid = user?.uid
     const [favourites, setFavourites] = useState([])
 
     useEffect(() =>{
@@ -19,6 +19,7 @@ export function useFavourites(){
     })
   }, [uid])
   async function toggleFavourite(item){
+    try{
     const ref = doc(db, 'users', uid,'favourites',item.id)
     if(favourites.some((f)=> f.id === item.id)){
         await deleteDoc(ref)
@@ -30,6 +31,9 @@ export function useFavourites(){
             createdAt: serverTimestamp(),
         })
     }
+    } catch (err) {
+        console.error('Favourite failed:', err.code, err.message)
     }
+}
     return { favourites: uid ? favourites : [], toggleFavourite }
   }

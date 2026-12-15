@@ -1,5 +1,5 @@
 // MenuItemCard gets one item through props and reports clicks upward through onAdd.
-function MenuItemCard({ item, onAdd }) {
+function MenuItemCard({ item, onAdd, isFavourite, onToggleFavourite}) {
   return (
     <article className="card menu-card">
       <div className="thumb" aria-hidden="true">
