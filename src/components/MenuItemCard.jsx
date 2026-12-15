@@ -12,6 +12,13 @@ function MenuItemCard({ item, onAdd }) {
       <button className="btn" disabled={!item.available} onClick={() => onAdd(item)}>
         {item.available ? 'Add to cart' : 'Sold out'}
       </button>
+      {onToggleFavourite && (
+      <button type="button" aria-pressed={isFavourite}
+        aria-label={isFavourite ? `Remove ${item.name} from favourites` : `Add ${item.name} to favourites`}
+        onClick={onToggleFavourite}>
+        {isFavourite ? '♥' : '♡'}
+      </button>
+      )}
     </article>
   )
 }
