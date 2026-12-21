@@ -1,27 +1,38 @@
-rules_version='2'
-
+rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      // This rule allows anyone with your database reference to view, edit,
-      // and delete all data in your database. It is useful for getting
-      // started, but it is configured to expire after 30 days because it
-      // leaves your app open to attackers. At that time, all client
-      // requests to your database will be denied.
-      //
-      // Make sure to write security rules for your app before that time, or
-      // else all client requests to your database will be denied until you
-      // update your rules.
-      allow read, write: if request.time < timestamp.date(2026, 12, 28);
-      //-- feature: favourites, owner = 2410319
-      match/ users/ {uid}/ favoutites/ {itemId}{
-        allow read, write: if request.auth != null && request.auth.uid == uid;
-      }
 
-       //-- feature: favourites, owner = 2410319
-      match/ users/ {uid}/ favoutites/ {itemId}{
-        allow read, write: if request.auth != null && request.auth.uid == uid;
+    function signedIn() { return request.auth != null; }
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || userRole() == 'admin');
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.role == 'student';
+     
+      allow update: if signedIn() && userRole() == 'admin';
+    }
+
+    match /vendors/{vendorId} {
+      allow read: if true;
+      allow create: if signedIn() && (userRole() == 'admin' || (userRole() == 'vendor' && request.resource.data.ownerUid == request.auth.uid));
+     
+      allow update, delete: if signedIn() && (userRole() == 'admin' || resource.data.ownerUid == request.auth.uid);
+
+
+      match /menu/{itemId} {
+        allow read: if true;
+        allow write: if signedIn() && (userRole() == 'admin' || get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid == request.auth.uid);
+          
       }
     }
+
+    // Feature: favourites, owner 2410319
+    match /users/{uid}/favourites/{itemId} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    
   }
-}     
+}
