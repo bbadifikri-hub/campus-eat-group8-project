@@ -11,6 +11,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import SeedPage from './pages/SeedPage.jsx'
+import AllergenEditPage from './features/allergens/AllergenEditPage.jsx'
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
                 <Route path="orders" element={<OrdersPage />} />
                 <Route path="*" element={<NotFoundPage />} />
                 <Route path="seed" element={<SeedPage />} />
+                <Route path="allergens" element={<AllergenEditPage />} />
               </Route>
             </Route>
           </Routes>
