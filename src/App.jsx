@@ -13,6 +13,7 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 import FavouritesPage from './features/favourites/FavouritesPage.jsx'
 import SeedPage from './pages/SeedPage.jsx'
 import SeedPage2415663 from './pages/SeedPage2415663.jsx'
+import AllergenEditPage from './features/allergens/AllergenEditPage.jsx'
 
 function App() {
   return (
@@ -32,6 +33,7 @@ function App() {
                 <Route path="favourites" element={<FavouritesPage />} />
                 <Route path="seed" element={<SeedPage />} />
                 <Route path="seed-2415663" element={<SeedPage2415663 />} />
+                <Route path="allergens" element={<AllergenEditPage />} />
               </Route>
               <Route path="*" element={<NotFoundPage />} />
             </Route>
