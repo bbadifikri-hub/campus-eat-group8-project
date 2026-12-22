@@ -20,7 +20,8 @@ service cloud.firestore {
      
       allow update, delete: if signedIn() && (userRole() == 'admin' || resource.data.ownerUid == request.auth.uid);
 
-
+      // ── Feature: Allergen and halal info · owner 2415663 ──
+      // Everyone reads; only the shop's owner (or an admin) writes.
       match /menu/{itemId} {
         allow read: if true;
         allow write: if signedIn() && (userRole() == 'admin' || get(/databases/$(database)/documents/vendors/$(vendorId)).data.ownerUid == request.auth.uid);
