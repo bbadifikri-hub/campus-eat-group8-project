@@ -10,7 +10,9 @@ import OrdersPage from './pages/OrdersPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import FavouritesPage from './features/favourites/FavouritesPage.jsx'
 import SeedPage from './pages/SeedPage.jsx'
+import SeedPage2415663 from './pages/SeedPage2415663.jsx'
 import AllergenEditPage from './features/allergens/AllergenEditPage.jsx'
 
 function App() {
@@ -28,10 +30,12 @@ function App() {
               <Route element={<ProtectedRoute />}>
                 <Route path="cart" element={<CartPage />} />
                 <Route path="orders" element={<OrdersPage />} />
-                <Route path="*" element={<NotFoundPage />} />
+                <Route path="favourites" element={<FavouritesPage />} />
                 <Route path="seed" element={<SeedPage />} />
+                <Route path="seed-2415663" element={<SeedPage2415663 />} />
                 <Route path="allergens" element={<AllergenEditPage />} />
               </Route>
+              <Route path="*" element={<NotFoundPage />} />
             </Route>
           </Routes>
         </CartProvider>

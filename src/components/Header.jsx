@@ -21,6 +21,7 @@ function Header() {
         <NavLink to="/cart" className="cart">
           Cart <span className="badge">{count}</span>
         </NavLink>
+        <NavLink to="/favourites">Favourites</NavLink>
         {user ? (
           <>
             <span className="user-name">Hi, {user.displayName || user.email}</span>
