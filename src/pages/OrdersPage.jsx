@@ -1,16 +1,19 @@
-import { Link } from 'react-router'
-import { useCart } from '../hooks/useCart.js'
+import { Link } from "react-router";
+import { useCart } from "../hooks/useCart.js";
+import OrderAgainButton from "../features/easy-ordering/OrderAgainButton.jsx";
 
 function OrdersPage() {
-  const { orders } = useCart()
+  const { orders } = useCart();
 
   if (orders.length === 0) {
     return (
       <section>
         <h2 className="section-title">My orders</h2>
-        <p className="muted">No orders yet. <Link to="/">Browse vendors</Link></p>
+        <p className="muted">
+          No orders yet. <Link to="/">Browse vendors</Link>
+        </p>
       </section>
-    )
+    );
   }
 
   return (
@@ -23,14 +26,16 @@ function OrdersPage() {
               Pickup {order.pickupTime} · Mahallah {order.mahallah}
             </p>
             <p className="muted">
-              {order.lines.map((l) => `${l.qty}× ${l.item.name}`).join(', ')}
+              {order.lines.map((l) => `${l.qty}× ${l.item.name}`).join(", ")}
             </p>
             <p className="price">RM {order.total.toFixed(2)}</p>
+            {/* Easy ordering (OKU): puts this order back in the cart */}
+            <OrderAgainButton order={order} />
           </li>
         ))}
       </ul>
     </section>
-  )
+  );
 }
 
-export default OrdersPage
+export default OrdersPage;

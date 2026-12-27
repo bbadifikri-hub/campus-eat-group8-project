@@ -1,0 +1,20 @@
+/* Feature: Easy ordering (OKU) · owner <matric> */
+html.easy-large body {
+  zoom: 1.25;
+}
+
+html.easy-contrast body,
+html.easy-contrast body *:not(img) {
+  background: #000 !important;
+  color: #fff !important;
+  border-color: #fff !important;
+}
+html.easy-contrast body a {
+  color: #ff0 !important;
+}
+html.easy-contrast body button,
+html.easy-contrast body button *,
+html.easy-contrast body .btn {
+  background: #ff0 !important;
+  color: #000 !important;
+}
