@@ -11,6 +11,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import FavouritesPage from './features/favourites/FavouritesPage.jsx'
+import RamadanPage from './features/ramadan/RamadanPage.jsx'
 import SeedPage from './pages/SeedPage.jsx'
 import SeedPage2415663 from './pages/SeedPage2415663.jsx'
 import SeedPage2414771 from './pages/SeedPage2414771.jsx'
@@ -32,6 +33,7 @@ function App() {
                 <Route path="cart" element={<CartPage />} />
                 <Route path="orders" element={<OrdersPage />} />
                 <Route path="favourites" element={<FavouritesPage />} />
+                <Route path="shop/:id/ramadan" element={<RamadanPage />} />
                 <Route path="seed" element={<SeedPage />} />
                 <Route path="seed-2415663" element={<SeedPage2415663 />} />
                 <Route path="seed-2414771" element={<SeedPage2414771 />} />
