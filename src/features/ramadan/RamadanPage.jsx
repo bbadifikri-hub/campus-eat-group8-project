@@ -6,6 +6,7 @@ import './ramadan.css'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useVendors } from '../../hooks/useVendors.js'
 import { useRamadan } from './useRamadan.js'
+import { useMyPreorders } from './useMyPreorders.js'
 
 const HOURS = {
   sahur: { min: '04:00', max: '05:30', label: '4:00 am to 5:30 am' },
@@ -20,6 +21,7 @@ function RamadanPage() {
   const { user } = useAuth()
   const { vendors, loading } = useVendors()
   const { slots, error, addSlot, bookSlot } = useRamadan(id)
+  const preorders = useMyPreorders()
   const [type, setType] = useState('iftar')
   const [form, setForm] = useState({ date: '', time: '' })
   const [itemName, setItemName] = useState('')
@@ -44,8 +46,12 @@ function RamadanPage() {
   const isOwner = shop.ownerUid === user.uid
   const menu = shop.menu.filter((item) => item.available)
   const { min, max, label } = HOURS[type]
+  // hide slots this user has already booked
+  const booked = (s) => preorders.some((p) =>
+    p.shopId === id && p.type === s.type && p.date === s.date && p.time === s.time)
+
   const shown = slots
-    .filter((s) => s.type === type && s.time >= min && s.time <= max)
+    .filter((s) => s.type === type && s.time >= min && s.time <= max && !booked(s))
     .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
 
   async function run(action, success) {
@@ -64,6 +70,11 @@ function RamadanPage() {
         setWarning(`Time must be from ${label}.`)
         popup.current.showModal()
         return
+    }
+    if (slots.some((s) => s.type === type && s.date === form.date && s.time === form.time)) {
+      setWarning('That slot already exists.')
+      popup.current.showModal()
+      return
     }
     run(() => addSlot({ type, ...form }), 'Slot added.')
   }
