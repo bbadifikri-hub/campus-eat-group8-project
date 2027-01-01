@@ -1,0 +1,7 @@
+/* Feature: Ramadan pre-order
+ Owner: 2414771 */
+.ramadan { display: grid; gap: 1.25rem; }
+.ramadan > * { margin: 0; }
+.popup { border: 0; border-radius: 12px; padding: 1.5rem; max-width: 320px; text-align: center; }
+.popup::backdrop { background: rgba(0, 0, 0, 0.45); }
+.popup p { margin: 0 0 1rem; font-size: 1rem; }

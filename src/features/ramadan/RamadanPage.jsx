@@ -1,7 +1,8 @@
 // Feature: Ramadan pre-order
 // Owner: 2414771
-import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import './ramadan.css'
 import { useAuth } from '../../hooks/useAuth.js'
 import { useVendors } from '../../hooks/useVendors.js'
 import { useRamadan } from './useRamadan.js'
@@ -13,6 +14,9 @@ const HOURS = {
 
 function RamadanPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
+  const popup = useRef(null)
+  const [warning, setWarning] = useState('')
   const { user } = useAuth()
   const { vendors, loading } = useVendors()
   const { slots, error, addSlot, bookSlot } = useRamadan(id)
@@ -57,13 +61,24 @@ function RamadanPage() {
     event.preventDefault()
     if (!form.date || !form.time) return setMessage('Choose a date and time.')
     if (form.time < min || form.time > max) {
-      return setMessage(`Time must be from ${label}.`)
+        setWarning(`Time must be from ${label}.`)
+        popup.current.showModal()
+        return
     }
     run(() => addSlot({ type, ...form }), 'Slot added.')
   }
 
+  async function handleBook(slot) {
+    try {
+      await bookSlot(slot, user.uid, itemName)
+      navigate('/orders')
+    } catch (err) {
+      setMessage(`Failed: ${err.message}`)
+    }
+  }
+
   return (
-    <section>
+    <section className="ramadan">
       <p><Link to={`/vendor/${id}`}>← {shop.name}</Link></p>
       <h2 className="section-title">Ramadan pre-order</h2>
       {!online && <p className="muted">You are offline. Booking is disabled.</p>}
@@ -105,12 +120,17 @@ function RamadanPage() {
         <div key={slot.id} className="card">
           <p>{slot.date} at {slot.time}</p>
           <button type="button" className="btn" disabled={!online || !itemName}
-            onClick={() => run(() => bookSlot(slot, user.uid, itemName), 'Booked!')}>
+            onClick={() => handleBook(slot)}>
             Book
           </button>
         </div>
       ))}
       <p>{message}</p>
+
+      <dialog ref={popup} className="popup">
+        <p className="field-error">{warning}</p>
+        <button type="button" className="btn" onClick={() => popup.current.close()}>OK</button>
+      </dialog>
     </section>
   )
 }
