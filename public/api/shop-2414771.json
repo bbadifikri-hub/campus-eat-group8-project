@@ -1,0 +1,19 @@
+[
+    {
+        "id": "2414771-adillicious",
+        "name": "Adillicious",
+        "location": "Mahallah Salahuddin, Block C",
+        "openHours": "7:00 am - 10:00 pm",
+        "isOpen": true,
+        "menu": [
+            { "id": "2414771-F001", "name": "Nasi Goreng Ayam", "description": "Fried rice with chicken, egg and vegetables", "price": 7.5, "category": "Rice", "available": true },
+            { "id": "2414771-F002", "name": "Nasi Goreng Daging", "description": "Fried rice with beef, egg and vegetables", "price": 8.5, "category": "Rice", "available": true },
+            { "id": "2414771-F003", "name": "Nasi Bujang", "description": "White rice with omelette", "price": 4, "category": "Rice", "available": true },
+            { "id": "2414771-F004", "name": "Chicken Chop", "description": "Grilled chicken with black pepper sauce, fries and coleslaw", "price": 9, "category": "Western", "available": true },
+            { "id": "2414771-F005", "name": "Spaghetti Carbonara", "description": "Roman pasta with egg, cheese, and beef", "price": 7, "category": "Western", "available": false },
+            { "id": "2414771-D001", "name": "Extra Joss", "description": "Iced energy drink, served cold", "price": 3.5, "category": "Drinks", "available": false },
+            { "id": "2414771-D002", "name": "Teh Ais", "description": "Milk tea, served cold", "price": 3, "category": "Drinks", "available": true },
+            { "id": "2414771-D003", "name": "Milo Ais", "description": "Iced Milo drink, served cold", "price": 5, "category": "Drinks", "available": true }
+        ]
+    }
+]

@@ -34,6 +34,26 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
 
+    function shopOwner(shopId) {
+      return get(/databases/$(database)/documents/vendors/$(shopId)).data.ownerUid;
+    }
+
+    // Feature: Ramadan pre-order 
+    // Owner: 2414771 
+    match /vendors/{shopId}/slots/{slotId} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == shopOwner(shopId);
+    }
+
+    match /preorders/{preorderId} {
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && exists(/databases/$(database)/documents/vendors/$(request.resource.data.shopId)/slots/$(request.resource.data.slotId));
+      allow read: if signedIn()
+        && (resource.data.studentUid == request.auth.uid
+            || request.auth.uid == shopOwner(resource.data.shopId));
+      allow update, delete: if false;
+    }
     
   }
 }
