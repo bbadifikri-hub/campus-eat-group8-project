@@ -26,6 +26,7 @@ function VendorPage() {
       <p><Link to="/">← All vendors</Link></p>
       <h2 className="section-title">{vendor.name}</h2>
       <p className="muted">{vendor.location} · {vendor.openHours}</p>
+      <p><Link className="btn" to={`/shop/${id}/ramadan`}>Ramadan pre-order</Link></p>
       <AllergenFilteredMenu items={vendor.menu} />
     </section>
   )
