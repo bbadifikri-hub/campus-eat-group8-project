@@ -1,28 +1,26 @@
 // Feature: Ramadan pre-order
 // Owner: 2414771
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
-import { doc, getDoc } from 'firebase/firestore'
-import { db } from '../../firebase.js'
+import { Link, useParams } from 'react-router'
 import { useAuth } from '../../hooks/useAuth.js'
+import { useVendors } from '../../hooks/useVendors.js'
 import { useRamadan } from './useRamadan.js'
+
+const HOURS = {
+  sahur: { min: '04:00', max: '05:30', label: '4:00 am to 5:30 am' },
+  iftar: { min: '18:00', max: '20:00', label: '6:00 pm to 8:00 pm' },
+}
 
 function RamadanPage() {
   const { id } = useParams()
   const { user } = useAuth()
+  const { vendors, loading } = useVendors()
   const { slots, error, addSlot, bookSlot } = useRamadan(id)
-  const [isOwner, setIsOwner] = useState(false)
   const [type, setType] = useState('iftar')
   const [form, setForm] = useState({ date: '', time: '' })
-  const [note, setNote] = useState('')
+  const [itemName, setItemName] = useState('')
   const [message, setMessage] = useState('')
   const [online, setOnline] = useState(navigator.onLine)
-
-  useEffect(() => {
-    getDoc(doc(db, 'vendors', id))
-      .then((s) => setIsOwner(s.data()?.ownerUid === user.uid))
-      .catch(() => setIsOwner(false))
-  }, [id, user.uid])
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine)
@@ -33,6 +31,18 @@ function RamadanPage() {
       window.removeEventListener('offline', update)
     }
   }, [])
+
+  if (loading) return <p className="muted">Loading…</p>
+
+  const shop = vendors.find((v) => v.id === id)
+  if (!shop) return <p>Shop not found. <Link to="/">Back to vendors</Link></p>
+
+  const isOwner = shop.ownerUid === user.uid
+  const menu = shop.menu.filter((item) => item.available)
+  const { min, max, label } = HOURS[type]
+  const shown = slots
+    .filter((s) => s.type === type && s.time >= min && s.time <= max)
+    .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
 
   async function run(action, success) {
     try {
@@ -46,42 +56,56 @@ function RamadanPage() {
   function handleAdd(event) {
     event.preventDefault()
     if (!form.date || !form.time) return setMessage('Choose a date and time.')
+    if (form.time < min || form.time > max) {
+      return setMessage(`Time must be from ${label}.`)
+    }
     run(() => addSlot({ type, ...form }), 'Slot added.')
   }
 
-  const shown = slots.filter((s) => s.type === type)
-
   return (
     <section>
+      <p><Link to={`/vendor/${id}`}>← {shop.name}</Link></p>
       <h2 className="section-title">Ramadan pre-order</h2>
       {!online && <p className="muted">You are offline. Booking is disabled.</p>}
       {error && <p className="field-error">{error}</p>}
 
-      <select value={type} onChange={(e) => setType(e.target.value)}>
-        <option value="iftar">Iftar</option>
-        <option value="sahur">Sahur</option>
-      </select>
+      <div className="card form">
+        <label htmlFor="type">Meal</label>
+        <select id="type" value={type}
+          onChange={(e) => { setType(e.target.value); setMessage('') }}>
+          <option value="iftar">Iftar</option>
+          <option value="sahur">Sahur</option>
+        </select>
+        <p className="muted">Pickup from {label}</p>
+
+        <label htmlFor="item">Menu item</label>
+        <select id="item" value={itemName} onChange={(e) => setItemName(e.target.value)}>
+          <option value="">Select…</option>
+          {menu.map((item) => (
+            <option key={item.id} value={item.name}>
+              {item.name} (RM {item.price.toFixed(2)})
+            </option>
+          ))}
+        </select>
+      </div>
 
       {isOwner && (
-        <form className="card form" onSubmit={handleAdd}>
+        <form className="card form" onSubmit={handleAdd} noValidate>
           <h3>Add a slot</h3>
           <input type="date" value={form.date}
             onChange={(e) => setForm({ ...form, date: e.target.value })} />
-          <input type="time" value={form.time}
+          <input type="time" min={min} max={max} value={form.time}
             onChange={(e) => setForm({ ...form, time: e.target.value })} />
           <button type="submit" className="btn" disabled={!online}>Add slot</button>
         </form>
       )}
 
-      <label htmlFor="note">What would you like?</label>
-      <input id="note" value={note} onChange={(e) => setNote(e.target.value)} />
-
       {shown.length === 0 && <p className="muted">No slots yet.</p>}
       {shown.map((slot) => (
         <div key={slot.id} className="card">
           <p>{slot.date} at {slot.time}</p>
-          <button type="button" className="btn" disabled={!online || !note.trim()}
-            onClick={() => run(() => bookSlot(slot, user.uid, note.trim()), 'Booked!')}>
+          <button type="button" className="btn" disabled={!online || !itemName}
+            onClick={() => run(() => bookSlot(slot, user.uid, itemName), 'Booked!')}>
             Book
           </button>
         </div>
